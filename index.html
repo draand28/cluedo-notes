@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#f4efe6">
+<title>Cluedo – fișa mea</title>
+<meta name="description" content="Fișă de detectiv pentru Cluedo: notează ce cărți are fiecare jucător. Fără cont, fără server.">
+<style>
+*,*::before,*::after{box-sizing:border-box}
+:root{
+  --paper:#f4efe6; --ink:#241f1a; --line:#d8cfbe; --mute:#7a6e5d;
+  --yes:#1f7a4d; --yes-bg:#dff0e5; --no:#a3382c; --no-bg:#f6e2de;
+  --accent:#7a2320;
+}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; background:var(--paper); color:var(--ink);
+  font:16px/1.4 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  padding:0 0 3rem;
+}
+header{
+  position:sticky; top:0; z-index:5; background:var(--paper);
+  border-bottom:1px solid var(--line); padding:.55rem max(1rem, calc((100% - 48rem) / 2)) .5rem;
+}
+header .bar{display:flex; gap:.5rem; align-items:center; justify-content:space-between}
+header .bar .btns{display:flex; gap:.4rem; flex:none}
+h1{margin:0; font-size:1.15rem; letter-spacing:.02em; font-weight:700}
+h1 span{color:var(--accent)}
+header p{margin:.2rem 0 0; font-size:.78rem; color:var(--mute)}
+button{
+  font:inherit; color:inherit; background:#fff; border:1px solid var(--line);
+  border-radius:8px; padding:.35rem .6rem; cursor:pointer;
+}
+button:hover{border-color:var(--mute)}
+button:focus-visible,td button:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+main{padding:.8rem 1rem 0; max-width:48rem; margin:0 auto}
+.tools{display:flex; align-items:center; justify-content:space-between; gap:.6rem; flex-wrap:wrap; margin:.2rem 0 .8rem}
+.legend{display:flex; gap:1rem; flex-wrap:wrap; font-size:.78rem; color:var(--mute)}
+.ctl{display:flex; gap:.3rem; flex:none}
+.ctl button{padding:.2rem .55rem; line-height:1.1; font-size:1rem}
+.ctl button:disabled{opacity:.35; cursor:default}
+.legend b{font-weight:600}
+.wrap{overflow-x:auto; -webkit-overflow-scrolling:touch; border:1px solid var(--line); border-radius:10px; background:#fffdf8}
+table{border-collapse:separate; border-spacing:0; width:100%}
+th,td{padding:0; text-align:left}
+thead th{
+  position:sticky; top:0; z-index:2; background:#fffdf8; border-bottom:1px solid var(--line);
+  font-size:.72rem; font-weight:600; color:var(--mute); text-transform:uppercase; letter-spacing:.05em;
+  padding:.35rem .3rem; text-align:center; vertical-align:bottom;
+}
+thead th.cards{text-align:left; padding-left:.6rem; min-width:9.5rem; width:9.5rem}
+thead input{
+  width:100%; min-width:3.2rem; font:inherit; font-size:.8rem; text-transform:none;
+  letter-spacing:0; color:var(--ink); background:transparent; border:0; border-bottom:1px dashed var(--line);
+  padding:.1rem 0; text-align:center;
+}
+thead input:focus{outline:none; border-bottom:1px solid var(--accent)}
+tbody th{
+  font-weight:500; font-size:.9rem; padding:.3rem .55rem; line-height:1.2;
+  border-bottom:1px solid var(--line); position:sticky; left:0; background:#fffdf8; z-index:1;
+  width:9.5rem; min-width:9.5rem;
+}
+tbody tr:last-child th, tbody tr:last-child td{border-bottom:0}
+tr.group th{
+  font-size:.68rem; text-transform:uppercase; letter-spacing:.08em; color:var(--accent);
+  background:#f7f1e6; padding:.3rem .6rem; font-weight:700; position:static;
+  border-top:1px solid var(--line); border-bottom:1px solid var(--line);
+}
+td{border-bottom:1px solid var(--line); border-left:1px solid #f0e9dc; text-align:center}
+td button{
+  width:100%; min-width:2.6rem; height:1.95rem; border:0; border-radius:0; background:transparent;
+  font-size:1rem; line-height:1; padding:0; color:var(--line);
+}
+td button::before{content:"·"; font-size:1.1rem}
+td button.yes{background:var(--yes-bg); color:var(--yes); font-weight:700}
+td button.yes::before{content:"✓"}
+td button.no{color:var(--no)}
+td button.no::before{content:"✕"; font-size:.9rem}
+td button.auto{color:#c9bfae}
+td button.auto::before{content:"✕"; font-size:.9rem}
+tr.dead td{background:#f0ece3}
+tr.dead th{color:var(--mute); text-decoration:line-through}
+footer{max-width:48rem; margin:1rem auto 0; padding:0 1rem; font-size:.76rem; color:var(--mute)}
+[hidden]{display:none !important}
+@media (max-width:520px){
+  header{padding:.5rem .7rem}
+  main{padding:.6rem .7rem 0}
+  tbody th{font-size:.82rem; padding:.25rem .4rem; width:5.9rem; min-width:5.9rem}
+  thead th.cards{width:5.9rem; min-width:5.9rem}
+  td button{min-width:2.1rem; height:2.5rem}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <h1><span>Cluedo</span> – fișa mea</h1>
+    <div class="btns"><button id="reset" type="button">Resetează</button></div>
+  </div>
+  <p>Apasă pe o căsuță: întâi „are cartea”, apoi „nu o are”. Se salvează singur în acest telefon.</p>
+</header>
+<main>
+  <div class="tools">
+    <div class="legend">
+      <span><b>✓</b> are cartea</span>
+      <span><b>✕</b> nu o are</span>
+      <span><b>·</b> încă necunoscut</span>
+      <span><b>✕ palid</b> dedus automat</span>
+      <span><b>tăiat</b> = în plic</span>
+    </div>
+    <div class="ctl">
+      <button id="minus" type="button" aria-label="Scoate ultimul jucător" title="Scoate ultimul jucător">−</button>
+      <button id="plus" type="button" aria-label="Adaugă jucător" title="Adaugă jucător">+</button>
+    </div>
+  </div>
+  <div class="wrap">
+    <table id="sheet">
+      <thead><tr id="head"><th class="cards" scope="col">Cartea</th></tr></thead>
+      <tbody id="body"></tbody>
+    </table>
+  </div>
+</main>
+<footer>Numele cărților se pot schimba din cod, în lista <code>CARDS</code>. Datele rămân doar în browserul tău.</footer>
+<script>
+(function(){
+"use strict";
+
+var CARDS = [
+  ["Suspecți", ["Domnișoara Scarlett","Colonelul Mustard","Doamna White","Preotul Green","Doamna Peacock","Profesorul Plum"]],
+  ["Arme", ["Pumnal","Candelabru","Revolver","Frânghie","Țeavă de plumb","Cheie franceză"]],
+  ["Camere", ["Bucătărie","Sala de bal","Verandă","Sala de mese","Sala de biliard","Bibliotecă","Hol","Salon","Birou"]]
+];
+
+var KEY = "cluedo-notes.v1";
+var MIN_P = 2, MAX_P = 6, DEFAULT_P = 3;
+var rows = [], state = { names: [], cells: {} };
+
+(function indexCards(){
+  var i = 0;
+  CARDS.forEach(function(g){
+    g[1].forEach(function(name){ rows.push({ group: g[0], name: name, first: false, i: i++ }); });
+    rows[rows.length - 1].last = true;
+  });
+  rows[0].first = true;
+})();
+
+function load(){
+  try {
+    var raw = localStorage.getItem(KEY);
+    if(!raw) return;
+    var s = JSON.parse(raw);
+    if(s && Array.isArray(s.names) && s.cells && typeof s.cells === "object"){
+      state.names = s.names.slice(0, MAX_P).map(function(n){ return String(n).slice(0, 18); });
+      while(state.names.length < DEFAULT_P) state.names.push("");
+      state.cells = s.cells;
+    }
+  } catch(e) { /* corrupt storage: start clean */ }
+}
+function save(){
+  try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e) {}
+}
+function name(i){ return state.names[i] || ("Jucător " + (i + 1)); }
+function val(r, p){ return state.cells[r + ":" + p] || 0; }
+
+function hasYes(r){
+  for(var p = 0; p < state.names.length; p++) if(val(r, p) === 1) return p;
+  return -1;
+}
+function isDead(r){
+  for(var p = 0; p < state.names.length; p++) if(val(r, p) !== 2) return false;
+  return true;
+}
+
+function build(){
+  while(state.names.length < DEFAULT_P) state.names.push("");
+  var head = document.getElementById("head");
+  head.innerHTML = "";
+  var th = document.createElement("th");
+  th.className = "cards"; th.scope = "col"; th.textContent = "Cartea";
+  head.appendChild(th);
+  state.names.forEach(function(n, p){
+    var c = document.createElement("th");
+    var inp = document.createElement("input");
+    inp.type = "text";
+    inp.size = 1;
+    inp.value = n;
+    inp.placeholder = "J" + (p + 1);
+    inp.maxLength = 18;
+    inp.setAttribute("aria-label", "Numele jucătorului " + (p + 1));
+    inp.addEventListener("input", function(){
+      state.names[p] = inp.value;
+      save();
+      paint();
+    });
+    c.appendChild(inp);
+    head.appendChild(c);
+  });
+
+  var body = document.getElementById("body");
+  body.innerHTML = "";
+  rows.forEach(function(row){
+    if(row.first){
+      var g = document.createElement("tr");
+      g.className = "group";
+      var gth = document.createElement("th");
+      gth.colSpan = state.names.length + 1;
+      gth.scope = "colgroup";
+      gth.textContent = row.group;
+      g.appendChild(gth);
+      body.appendChild(g);
+    }
+    var tr = document.createElement("tr");
+    tr.dataset.row = row.i;
+    var rh = document.createElement("th");
+    rh.scope = "row";
+    rh.textContent = row.name;
+    tr.appendChild(rh);
+    state.names.forEach(function(_, p){
+      var td = document.createElement("td");
+      var b = document.createElement("button");
+      b.type = "button";
+      b.dataset.p = p;
+      b.addEventListener("click", function(){
+        var k = row.i + ":" + p;
+        var v = (state.cells[k] || 0);
+        v = v === 0 ? 1 : v === 1 ? 2 : 0;
+        if(v === 0) delete state.cells[k]; else state.cells[k] = v;
+        save(); paint();
+      });
+      td.appendChild(b);
+      tr.appendChild(td);
+    });
+    body.appendChild(tr);
+  });
+  paint();
+}
+function paint(){
+  var dead = {};
+  rows.forEach(function(row){ dead[row.i] = isDead(row.i); });
+  var trs = document.getElementById("body").querySelectorAll("tr[data-row]");
+  for(var t = 0; t < trs.length; t++){
+    var tr = trs[t], r = +tr.dataset.row, owner = hasYes(r);
+    tr.classList.toggle("dead", dead[r] && owner < 0);
+    var btns = tr.querySelectorAll("td button");
+    for(var b = 0; b < btns.length; b++){
+      var btn = btns[b], p = +btn.dataset.p, v = val(r, p);
+      var auto = (v === 0 && owner >= 0 && owner !== p) || (v === 0 && dead[r]);
+      btn.className = v === 1 ? "yes" : v === 2 ? "no" : auto ? "auto" : "";
+      var label = rowName(r) + ", " + name(p) + ": " +
+        (v === 1 ? "are cartea" : v === 2 ? "nu are cartea" : auto ? "dedus: nu are" : "necunoscut");
+      btn.setAttribute("aria-label", label);
+    }
+  }
+}
+function rowName(r){ for(var i = 0; i < rows.length; i++) if(rows[i].i === r) return rows[i].name; return ""; }
+
+function addPlayerButton(){
+  document.getElementById("plus").disabled = state.names.length >= MAX_P;
+  document.getElementById("minus").disabled = state.names.length <= MIN_P;
+}
+
+document.getElementById("plus").addEventListener("click", function(){
+  if(state.names.length >= MAX_P) return;
+  state.names.push(""); save(); build();
+});
+
+document.getElementById("minus").addEventListener("click", function(){
+  if(state.names.length <= MIN_P) return;
+  var gone = String(state.names.length - 1);
+  state.names.pop();
+  Object.keys(state.cells).forEach(function(k){
+    if(k.split(":")[1] === gone) delete state.cells[k];
+  });
+  save(); build();
+});
+
+document.getElementById("reset").addEventListener("click", function(){
+  if(!confirm("Ștergi toate notele și numele jucătorilor?")) return;
+  state = { names: state.names.map(function(){ return ""; }), cells: {} };
+  save(); build();
+});
+
+load();
+build();
+})();
+</script>
+</body>
+</html>
