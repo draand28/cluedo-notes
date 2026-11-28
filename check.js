@@ -23,6 +23,7 @@ const players = () => document.querySelectorAll("#head input").length;
 
 assert(players() === 3, "default players = 3");
 assert(document.querySelectorAll("#body tr[data-row]").length === 21, "21 card rows");
+assert(document.querySelectorAll("#body tr.group").length === 3, "3 group bars");
 assert(stateOf(0).join() === "-,-,-", "starts empty");
 
 cells(0)[0].click();
